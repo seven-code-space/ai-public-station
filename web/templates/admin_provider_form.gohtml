@@ -1,0 +1,47 @@
+{{define "admin_provider_form.gohtml"}}{{template "admin_layout" .}}{{end}}
+{{define "content_provider_form"}}
+<form class="admin-panel edit-form" method="post" action="/admin/providers">
+  <input type="hidden" name="csrf_token" value="{{.CSRF}}">
+  <input type="hidden" name="id" value="{{.Provider.ID}}">
+  <div class="form-head"><div><p class="eyebrow">PROVIDER RECORD</p><h2>{{if .Provider.ID}}编辑站点{{else}}新增站点{{end}}</h2></div><button class="primary-button" type="submit">保存</button></div>
+  <div class="form-grid">
+    <label>Slug<input name="slug" value="{{.Provider.Slug}}" required></label>
+    <label>站点名称<input name="name" value="{{.Provider.Name}}" required></label>
+    <div class="full field-block">
+      <span class="field-label">类型（可多选，支持标签重叠 · <a href="/admin/categories" style="color:var(--amber)">管理类型</a>）</span>
+      <div class="tag-picker">
+        {{range .Categories}}
+        <label class="tag-option">
+          <input type="checkbox" name="categories" value="{{.Slug}}" {{if hasCategory $.Provider .Slug}}checked{{end}}>
+          <span>{{.NameZH}}（{{.NameEN}}）</span>
+        </label>
+        {{end}}
+      </div>
+    </div>
+    <label>排序权重<input name="sort_order" type="number" value="{{.Provider.SortOrder}}"></label>
+    <label>中文徽章<input name="badge_zh" value="{{.Provider.BadgeZH}}"></label>
+    <label>English badge<input name="badge_en" value="{{.Provider.BadgeEN}}"></label>
+    <label>图标文字<input name="icon_text" value="{{.Provider.IconText}}"></label>
+    <label>图标 URL<input name="icon_url" value="{{.Provider.IconURL}}"></label>
+    <label class="full">目标链接<input name="target_url" type="url" value="{{.Provider.TargetURL}}" required></label>
+    <label>中文按钮文案<input name="cta_text_zh" value="{{.Provider.CTATextZH}}"></label>
+    <label>English button text<input name="cta_text_en" value="{{.Provider.CTATextEN}}"></label>
+    <label class="full">模型（逗号分隔）<input name="models" value="{{range $i, $model := models .Provider.ModelsJSON}}{{if $i}}, {{end}}{{$model}}{{end}}"></label>
+    <label class="full">中文简介<textarea name="summary_zh">{{.Provider.SummaryZH}}</textarea></label>
+    <label class="full">English summary<textarea name="summary_en">{{.Provider.SummaryEN}}</textarea></label>
+    <label>中文登录提示<input name="login_tip_zh" value="{{.Provider.LoginTipZH}}"></label>
+    <label>English sign-in tip<input name="login_tip_en" value="{{.Provider.LoginTipEN}}"></label>
+    <label>中文额度标题<input name="quota_title_zh" value="{{.Provider.QuotaTitleZH}}"></label>
+    <label>English quota title<input name="quota_title_en" value="{{.Provider.QuotaTitleEN}}"></label>
+    <label>中文新客福利<input name="welcome_bonus_zh" value="{{.Provider.WelcomeBonusZH}}"></label>
+    <label>English welcome benefit<input name="welcome_bonus_en" value="{{.Provider.WelcomeBonusEN}}"></label>
+    <label class="full">中文补充说明<textarea name="footnote_zh">{{.Provider.FootnoteZH}}</textarea></label>
+    <label class="full">English footnote<textarea name="footnote_en">{{.Provider.FootnoteEN}}</textarea></label>
+    <label>推广码<input name="promo_code" value="{{.Provider.PromoCode}}"></label>
+    <label>English promotion note<input name="promo_note_en" value="{{.Provider.PromoNoteEN}}"></label>
+    <label class="full">中文推广说明<textarea name="promo_note_zh">{{.Provider.PromoNoteZH}}</textarea></label>
+  </div>
+  <label class="checkbox"><input type="checkbox" name="is_published" value="1" {{if .Provider.IsPublished}}checked{{end}}> 上架到公开目录</label>
+  <div class="form-actions"><a class="secondary-button" href="/admin/providers">返回列表</a><button class="primary-button" type="submit">保存站点</button></div>
+</form>
+{{end}}

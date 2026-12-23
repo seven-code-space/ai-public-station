@@ -1,0 +1,23 @@
+[Unit]
+Description=AI Public Station directory
+After=network.target
+
+[Service]
+Type=simple
+User=ai-public-station
+Group=ai-public-station
+WorkingDirectory=/opt/ai-public-station
+EnvironmentFile=/etc/ai-public-station/.env
+ExecStart=/opt/ai-public-station/ai-public-station
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+StateDirectory=ai-public-station
+StateDirectoryMode=0750
+ReadWritePaths=/var/lib/ai-public-station
+
+[Install]
+WantedBy=multi-user.target

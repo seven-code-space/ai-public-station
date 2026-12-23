@@ -1,0 +1,37 @@
+{{define "admin_layout"}}
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{.Title}} · AI公益站</title>
+  <link rel="stylesheet" href="/static/css/admin.css">
+  <link rel="stylesheet" href="/static/css/components.css">
+</head>
+<body>
+  <aside class="sidebar">
+    <a class="admin-brand" href="/admin"><span class="brand-mark">AI</span><span>AI公益站<small>CONTROL ROOM</small></span></a>
+    <nav>
+      <a class="{{if eq .Section "dashboard"}}active{{end}}" href="/admin">总览</a>
+      <a class="{{if or (eq .Section "providers") (eq .Section "provider_form")}}active{{end}}" href="/admin/providers">中转站</a>
+      <a class="{{if or (eq .Section "categories") (eq .Section "category_form")}}active{{end}}" href="/admin/categories">类型管理</a>
+      <a class="{{if or (eq .Section "faqs") (eq .Section "faq_form")}}active{{end}}" href="/admin/faqs">FAQ</a>
+      <a class="{{if eq .Section "settings"}}active{{end}}" href="/admin/settings">站点设置</a>
+    </nav>
+    <form method="post" action="/admin/logout"><input type="hidden" name="csrf_token" value="{{.CSRF}}"><button>退出登录</button></form>
+  </aside>
+  <main class="admin-main">
+    <header class="admin-header"><div><p class="eyebrow">AI FREE RELAY DIRECTORY</p><h1>{{.Title}}</h1></div><a class="secondary-button" href="/" target="_blank" rel="noopener">查看前台 ↗</a></header>
+    {{if .Error}}<div class="alert error">{{.Error}}</div>{{end}}
+    {{if eq .Section "provider_form"}}{{template "content_provider_form" .}}
+    {{else if eq .Section "category_form"}}{{template "content_category_form" .}}
+    {{else if eq .Section "faq_form"}}{{template "content_faq_form" .}}
+    {{else if eq .Section "dashboard"}}{{template "content_dashboard" .}}
+    {{else if eq .Section "providers"}}{{template "content_providers" .}}
+    {{else if eq .Section "categories"}}{{template "content_categories" .}}
+    {{else if eq .Section "faqs"}}{{template "content_faqs" .}}
+    {{else if eq .Section "settings"}}{{template "content_settings" .}}{{end}}
+  </main>
+</body>
+</html>
+{{end}}

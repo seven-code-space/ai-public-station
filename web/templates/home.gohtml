@@ -1,0 +1,103 @@
+{{define "home.gohtml"}}
+<!doctype html>
+<html lang="{{.Language}}" data-lang="{{.Language}}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="{{if eq .Language "en"}}{{.Settings.SubtitleEN}}{{else}}{{.Settings.SubtitleZH}}{{end}}">
+  <title>{{if eq .Language "en"}}{{.Settings.SiteNameEN}}{{else}}{{.Settings.SiteNameZH}}{{end}}</title>
+  <script>document.documentElement.dataset.theme=localStorage.getItem("theme")||"dark";document.documentElement.dataset.lang=localStorage.getItem("lang")||document.documentElement.dataset.lang;document.documentElement.dataset.layout=localStorage.getItem("layout")||"grid";</script>
+  <link rel="stylesheet" href="/static/css/app.css?v=7">
+  <link rel="stylesheet" href="/static/css/components.css?v=7">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="/" aria-label="{{.Settings.SiteNameZH}}">
+      <span class="brand-mark">AI</span>
+      <span class="brand-copy"><strong><span class="zh">{{.Settings.SiteNameZH}}</span><span class="en">{{.Settings.SiteNameEN}}</span></strong><small><span class="zh">精选中转站 · 福利导航</span><span class="en">Curated relay benefits</span></small></span>
+    </a>
+    <div class="search-wrap"><span class="search-icon" aria-hidden="true">⌕</span><input id="search" type="search" autocomplete="off" placeholder="{{pick .Language "搜索站点、模型、福利或推广码" "Search providers, models, benefits or codes"}}"><kbd>Ctrl K</kbd></div>
+    <div class="top-actions">
+      <span class="updated"><span class="live-dot"></span><span data-i18n="updated">{{pick .Language "更新于" "Updated"}}</span> {{.Settings.UpdatedDate}}</span>
+      <button class="icon-button" id="favoritesButton" type="button" title="{{pick .Language "收藏" "Favorites"}}">☆ <span id="favoriteCount">0</span></button>
+      <button class="text-button" id="langButton" type="button">{{pick .Language "EN" "ZH"}}</button>
+      <button class="icon-button" id="themeButton" type="button" title="{{pick .Language "切换主题" "Toggle theme"}}">◐</button>
+    </div>
+  </div>
+</header>
+<main class="shell">
+  <section class="hero">
+    <h1 data-i18n="heroTitle">{{pick .Language "免费 AI 中转站合集" "Free AI Relay Directory"}}</h1>
+  </section>
+  <div class="directory-topline" id="stickyBar">
+    <div class="segmented" id="filters" role="group" aria-label="{{pick .Language "站点分类" "Provider categories"}}">
+      <button class="active" data-filter="all" type="button" aria-pressed="true"><span data-i18n="all">{{pick .Language "全部" "All"}}</span><span class="filter-count">{{len .Providers}}</span></button>
+      {{range .Categories}}
+      <button data-filter="{{.Slug}}" type="button" aria-pressed="false"><span class="zh">{{.NameZH}}</span><span class="en">{{.NameEN}}</span><span class="filter-count">{{index $.CategoryCounts .Slug}}</span></button>
+      {{end}}
+      <button data-filter="favorite" type="button" aria-pressed="false"><span data-i18n="favoritesOnly">{{pick .Language "仅看收藏" "Favorites"}}</span><span class="filter-count" id="favoriteFilterCount">0</span></button>
+    </div>
+    <nav class="anchor-nav" aria-label="{{pick .Language "页面导航" "Page navigation"}}">
+      <a href="#directory" data-i18n="directory">{{pick .Language "站点目录" "Directory"}}</a>
+      <a href="#compare" data-i18n="compareTitle">{{pick .Language "额度对比表" "Quota comparison"}}</a>
+      <a href="#faq" data-i18n="faqTitle">{{pick .Language "常见问题" "FAQ"}}</a>
+      <a href="#guide" data-i18n="guideNav">{{pick .Language "选站指南" "Guide"}}</a>
+    </nav>
+  </div>
+  <section class="directory-layout" id="directory" data-layout="grid">
+    <div class="directory-toolbar">
+      <div class="model-row"><span class="model-label" data-i18n="popularModels">{{pick .Language "热门模型" "Popular models"}}</span>{{range .PopularModels}}<button class="model-chip" type="button" data-model="{{.}}">{{.}}</button>{{end}}</div>
+      <div class="directory-actions">
+        <span id="resultCount">{{len .Providers}} / {{len .Providers}} {{pick .Language "站" "providers"}}</span>
+        <div class="view-toggle" role="group" aria-label="{{pick .Language "卡片视图" "Directory view"}}">
+          <button class="view-button active" type="button" data-layout-choice="grid" aria-pressed="true" title="{{pick .Language "网格视图" "Grid view"}}"><span aria-hidden="true">▦</span><span class="sr-only" data-i18n="gridView">{{pick .Language "网格视图" "Grid view"}}</span></button>
+          <button class="view-button" type="button" data-layout-choice="list" aria-pressed="false" title="{{pick .Language "列表视图" "List view"}}"><span aria-hidden="true">☷</span><span class="sr-only" data-i18n="listView">{{pick .Language "列表视图" "List view"}}</span></button>
+        </div>
+      </div>
+    </div>
+    <section class="provider-grid" id="providerGrid">
+      <div class="list-header" aria-hidden="true">
+        <div><span class="zh">中转站</span><span class="en">Provider</span></div>
+        <div><span class="zh">新用户福利与说明</span><span class="en">Welcome benefit</span></div>
+        <div><span class="zh">额度 / 模型 / 说明</span><span class="en">Quota / models / details</span></div>
+        <div class="list-header-actions"><span class="zh">直达 / 收藏</span><span class="en">Visit / save</span></div>
+      </div>
+      {{range .Providers}}
+      <article class="provider-card" data-category="{{.Category}}" data-categories="{{joinStrings .Categories ","}}" data-slug="{{.Slug}}" data-search="{{.Name}} {{.SummaryZH}} {{.SummaryEN}} {{.ModelsJSON}} {{.PromoCode}} {{.WelcomeBonusZH}} {{.WelcomeBonusEN}} {{.PromoNoteZH}} {{.PromoNoteEN}} {{range .Categories}}{{categoryName $.Categories .}} {{categoryNameEN $.Categories .}} {{end}}">
+        <div class="card-col-provider">
+          <div class="card-head"><div class="provider-title"><span class="provider-icon">{{if .IconURL}}<img src="{{.IconURL}}" alt="">{{else}}{{.IconText}}{{end}}</span><div><h2>{{.Name}}</h2><div class="badge-row">{{if .BadgeZH}}<span class="badge {{.Category}} tone-{{categoryTone $.Categories .Category}}"><span class="zh">{{.BadgeZH}}</span><span class="en">{{.BadgeEN}}</span></span>{{range $i, $slug := .Categories}}{{if gt $i 0}}<span class="badge {{$slug}} tone-{{categoryTone $.Categories $slug}}"><span class="zh">{{categoryName $.Categories $slug}}</span><span class="en">{{categoryNameEN $.Categories $slug}}</span></span>{{end}}{{end}}{{else}}{{range .Categories}}<span class="badge {{.}} tone-{{categoryTone $.Categories .}}"><span class="zh">{{categoryName $.Categories .}}</span><span class="en">{{categoryNameEN $.Categories .}}</span></span>{{end}}{{end}}</div></div></div><button class="favorite" type="button" data-favorite="{{.Slug}}" aria-label="{{pick $.Language "收藏站点" "Save provider"}}" aria-pressed="false"><span aria-hidden="true">☆</span><span class="sr-only" data-i18n="favorite">{{pick $.Language "收藏站点" "Save provider"}}</span></button></div>
+          <p class="summary"><span class="zh">{{.SummaryZH}}</span><span class="en">{{.SummaryEN}}</span></p>
+          {{if .LoginTipZH}}<div class="tip">↳ <span class="zh">{{.LoginTipZH}}</span><span class="en">{{.LoginTipEN}}</span></div>{{end}}
+        </div>
+        <div class="card-col-welcome">
+          <div class="highlight-section-label"><span class="zh">额度 / 说明</span><span class="en">Quota / details</span></div>
+          <div class="highlight highlight-welcome"><small data-i18n="welcome">{{pick $.Language "新用户福利" "Welcome benefit"}}</small><div class="highlight-body"><span class="zh">{{.WelcomeBonusZH}}</span><span class="en">{{.WelcomeBonusEN}}</span></div></div>
+        </div>
+        <div class="card-col-quota">
+          <div class="highlight highlight-quota"><small data-i18n="quota">{{pick $.Language "额度 / 签到" "Quota / check-in"}}</small><strong><span class="zh">{{.QuotaTitleZH}}</span><span class="en">{{.QuotaTitleEN}}</span></strong></div>
+          <div class="model-tags">{{range models .ModelsJSON}}<span>{{.}}</span>{{end}}</div>
+          <p class="footnote"><span class="zh">{{.FootnoteZH}}</span><span class="en">{{.FootnoteEN}}</span></p>
+        </div>
+        <div class="card-col-actions">
+          <a class="primary-button" href="/go/{{.Slug}}" target="_blank" rel="noopener noreferrer nofollow sponsored"><span class="zh">{{.CTATextZH}}</span><span class="en">{{.CTATextEN}}</span> ↗</a>
+        </div>
+        <details class="promo"><summary data-i18n="promoDetails">{{pick $.Language "推广人奖励与推广码 · 展开查看" "Referral benefits and code · Expand"}}</summary><div class="promo-content"><code>{{.PromoCode}}</code><span class="promo-note"><span class="zh">{{.PromoNoteZH}}</span><span class="en">{{.PromoNoteEN}}</span></span><button class="copy-button" type="button" data-copy="{{.PromoCode}}" data-i18n="copy">{{pick $.Language "复制" "Copy"}}</button></div></details>
+      </article>
+      {{end}}
+    </section>
+  </section>
+  <section class="content-section" id="compare">
+    <div class="section-heading"><div><p class="eyebrow" data-i18n="compareEyebrow">{{pick .Language "一览" "AT A GLANCE"}}</p><h2 data-i18n="compareTitle">{{pick .Language "额度对比表" "Quota comparison"}}</h2></div></div>
+    <p class="section-note"><span class="zh">{{.Settings.SourceNoteZH}} {{.Settings.DisclaimerZH}}</span><span class="en">{{.Settings.SourceNoteEN}} {{.Settings.DisclaimerEN}}</span></p>
+    <div class="table-wrap"><table><thead><tr><th data-i18n="provider">{{pick .Language "站点" "Provider"}}</th><th data-i18n="type">{{pick .Language "类型" "Type"}}</th><th data-i18n="quota">{{pick .Language "额度 / 签到" "Quota / check-in"}}</th><th data-i18n="entry">{{pick .Language "入口" "Entry"}}</th></tr></thead><tbody>{{range .Providers}}<tr><td>{{.Name}}</td><td><div class="badge-row">{{range .Categories}}<span class="badge {{.}} tone-{{categoryTone $.Categories .}}"><span class="zh">{{categoryName $.Categories .}}</span><span class="en">{{categoryNameEN $.Categories .}}</span></span>{{end}}</div></td><td><span class="zh">{{.QuotaTitleZH}}</span><span class="en">{{.QuotaTitleEN}}</span></td><td><a href="/go/{{.Slug}}" target="_blank" rel="noopener noreferrer nofollow sponsored" data-i18n="visitEntry">{{pick $.Language "注册 / 访问入口" "Visit provider"}}</a></td></tr>{{end}}</tbody></table></div>
+  </section>
+  <section class="content-section faq-section" id="faq"><div class="section-heading"><div><p class="eyebrow" data-i18n="faqEyebrow">{{pick .Language "常见问题" "QUESTIONS"}}</p><h2 data-i18n="faqTitle">{{pick .Language "常见问题" "FAQ"}}</h2></div></div><div class="faq-grid">{{range .FAQs}}<details class="faq-item"><summary><span class="zh">{{.QuestionZH}}</span><span class="en">{{.QuestionEN}}</span><b aria-hidden="true">+</b></summary><p><span class="zh">{{.AnswerZH}}</span><span class="en">{{.AnswerEN}}</span></p></details>{{end}}</div></section>
+  <section class="guide" id="guide"><div><p class="eyebrow" data-i18n="guideEyebrow">{{pick .Language "如何选择" "HOW TO CHOOSE"}}</p><h2 data-i18n="guideTitle">{{pick .Language "选站指南" "How to choose"}}</h2></div><p><span class="zh">{{.Settings.GuideZH}}</span><span class="en">{{.Settings.GuideEN}}</span></p></section>
+</main>
+<footer class="site-footer"><div class="footer-copy"><strong><span class="zh">{{.Settings.SiteNameZH}}</span><span class="en">{{.Settings.SiteNameEN}}</span></strong><p class="footer-disclaimer"><span class="zh">{{.Settings.DisclaimerZH}}</span><span class="en">{{.Settings.DisclaimerEN}}</span></p><p class="footer-source"><span class="zh">{{.Settings.SourceNoteZH}}</span><span class="en">{{.Settings.SourceNoteEN}}</span></p></div><div class="footer-meta"><span><span data-i18n="updated">{{pick .Language "更新于" "Updated"}}</span> {{.Settings.UpdatedDate}}</span><a href="/sitemap.xml">sitemap.xml</a><a href="/llms.txt">llms.txt</a><a href="/robots.txt">robots.txt</a></div></footer>
+<button class="back-to-top" id="backToTop" type="button" hidden aria-label="{{pick .Language "返回顶部" "Back to top"}}" title="{{pick .Language "返回顶部" "Back to top"}}"><span aria-hidden="true">↑</span><span data-i18n="backToTop">{{pick .Language "返回顶部" "Back to top"}}</span></button>
+<script src="/static/js/app.js?v=6"></script>
+</body>
+</html>
+{{end}}

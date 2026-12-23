@@ -1,0 +1,27 @@
+{{define "admin_category_form.gohtml"}}{{template "admin_layout" .}}{{end}}
+{{define "content_category_form"}}
+<form class="admin-panel edit-form" method="post" action="/admin/categories">
+  <input type="hidden" name="csrf_token" value="{{.CSRF}}">
+  <input type="hidden" name="id" value="{{.Category.ID}}">
+  <div class="form-head">
+    <h2>{{if .Category.ID}}编辑类型{{else}}新增类型{{end}}</h2>
+    <button class="primary-button" type="submit">保存</button>
+  </div>
+  <div class="form-grid">
+    <label>标识 Slug（小写字母/数字/短横线，如 trial）<input name="slug" value="{{.Category.Slug}}" pattern="[a-z0-9][a-z0-9_-]*" required></label>
+    <label>排序权重（越小越靠前）<input name="sort_order" type="number" value="{{.Category.SortOrder}}"></label>
+    <label>中文名称<input name="name_zh" value="{{.Category.NameZH}}" required></label>
+    <label>English name<input name="name_en" value="{{.Category.NameEN}}" required></label>
+    <label>徽章配色
+      <select name="tone">
+        <option value="green" {{if eq .Category.Tone "green"}}selected{{end}}>绿色（公益 / 免费）</option>
+        <option value="blue" {{if eq .Category.Tone "blue"}}selected{{end}}>蓝灰（常规 / 付费）</option>
+        <option value="amber" {{if eq .Category.Tone "amber"}}selected{{end}}>琥珀（精选 / 推荐）</option>
+        <option value="purple" {{if eq .Category.Tone "purple"}}selected{{end}}>紫色（限量 / 邀请）</option>
+        <option value="rose" {{if eq .Category.Tone "rose"}}selected{{end}}>玫红（限时 / 活动）</option>
+      </select>
+    </label>
+  </div>
+  <div class="form-actions"><a class="secondary-button" href="/admin/categories">返回列表</a><button class="primary-button" type="submit">保存类型</button></div>
+</form>
+{{end}}

@@ -1,0 +1,30 @@
+{{define "admin_categories.gohtml"}}{{template "admin_layout" .}}{{end}}
+{{define "content_categories"}}
+<div class="toolbar">
+  <p>自由管理站点类型，前台筛选栏和后台下拉框会实时同步</p>
+  <a class="primary-button" href="/admin/categories/new">+ 新增类型</a>
+</div>
+<div class="admin-panel table-panel">
+  <table>
+    <thead><tr><th>中文名称</th><th>English name</th><th>标识 (Slug)</th><th>徽章配色</th><th>排序</th><th>操作</th></tr></thead>
+    <tbody>
+      {{range .Categories}}
+      <tr>
+        <td><strong>{{.NameZH}}</strong></td>
+        <td>{{.NameEN}}</td>
+        <td><code>{{.Slug}}</code></td>
+        <td>{{.Tone}}</td>
+        <td>{{.SortOrder}}</td>
+        <td class="actions">
+          <a href="/admin/categories/{{.ID}}/edit">编辑</a>
+          <form method="post" action="/admin/categories/{{.ID}}/delete" onsubmit="return confirm('确认删除该类型？')">
+            <input type="hidden" name="csrf_token" value="{{$.CSRF}}">
+            <button class="danger">删除</button>
+          </form>
+        </td>
+      </tr>
+      {{end}}
+    </tbody>
+  </table>
+</div>
+{{end}}
